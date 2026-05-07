@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - Foodie Reviews Baguio</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1 class="logo">Foodie Reviews</h1>
+    
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="top-picks.html">Hidden Gems</a>
+        <a href="contact.html" class="active">Contact</a>
+    </nav>
+
+  <form class="search-bar" role="search" onsubmit="handleSearch(event)">
+    <i class="fas fa-search"></i>
+    <input type="search" id="globalSearch" placeholder="Search dishes or spots..." aria-label="Search">
+</form>
+</header>
+
+<main>
+
+<section class="contact-hero">
+    <h2>Contact Us</h2>
+    <p class="subtitle">Got a recommendation? A question? Let's talk.</p>
+</section>
+
+<section class="contact-section">
+
+    <section class="contact-container">
+
+        <aside class="contact-info">
+            <h3>Get in Touch</h3>
+            <p>We'd love to hear your food discoveries, suggestions, or feedback.</p>
+
+            <p><strong>📍 Location:</strong> Baguio City</p>
+            <p><strong>📧 Email:</strong> foodiereviews@email.com</p>
+            <p><strong>📱 Phone:</strong> +63 912 345 6789</p>
+        </aside>
+
+        <form class="contact-form" id="contactForm" novalidate>
+
+            <label>
+                <input type="text" id="senderName" placeholder="Your Name" required>
+            </label>
+
+            <label>
+                <input type="email" id="senderEmail" placeholder="Your Email" required>
+            </label>
+
+            <label>
+                <input type="text" id="senderSubject" placeholder="Subject">
+            </label>
+
+            <label>
+                <textarea id="senderMessage" rows="5" placeholder="Your Message..." required></textarea>
+            </label>
+
+            <button type="submit" class="pindutin" id="sendBtn">Send Message</button>
+
+            <p id="formStatus" class="form-status" aria-live="polite"></p>
+
+        </form>
+
+    </section>
+
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 Foodie Reviews • Made with ❤️ for food lovers in Baguio City &amp; Cordillera</p>
+</footer>
+
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+/*
+ * ─── SETUP INSTRUCTIONS ────────────────────────────────────────────────
+ * 1. Go to https://www.emailjs.com and create a free account.
+ * 2. Add an Email Service (Gmail, Outlook, etc.) → note your SERVICE_ID.
+ * 3. Create an Email Template with these variables:
+ *      {{from_name}}  {{from_email}}  {{subject}}  {{message}}
+ *    Set the "To Email" to your own address → note your TEMPLATE_ID.
+ * 4. Go to Account → API Keys → copy your PUBLIC KEY.
+ * 5. Replace the three placeholders below with your real values.
+ * ───────────────────────────────────────────────────────────────────────
+ */
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';   // ← replace
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // ← replace
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // ← replace
+
+emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+const contactForm  = document.getElementById('contactForm');
+const sendBtn      = document.getElementById('sendBtn');
+const formStatus   = document.getElementById('formStatus');
+
+contactForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const name    = document.getElementById('senderName').value.trim();
+    const email   = document.getElementById('senderEmail').value.trim();
+    const subject = document.getElementById('senderSubject').value.trim();
+    const message = document.getElementById('senderMessage').value.trim();
+
+    /* Basic validation */
+    if (!name) {
+        showStatus('⚠️ Please enter your name.', 'error');
+        return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showStatus('⚠️ Please enter a valid email address.', 'error');
+        return;
+    }
+    if (!message) {
+        showStatus('⚠️ Please write your message.', 'error');
+        return;
+    }
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Sending…';
+    formStatus.textContent = '';
+
+    try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            from_name:  name,
+            from_email: email,
+            subject:    subject || '(No subject)',
+            message:    message
+        });
+
+        showStatus('✅ Message sent! We\'ll get back to you soon.', 'success');
+        contactForm.reset();
+    } catch (err) {
+        console.error('EmailJS error:', err);
+        showStatus('❌ Failed to send. Please try again or email us directly.', 'error');
+    } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send Message';
+    }
+});
+
+function showStatus(msg, type) {
+    formStatus.textContent = msg;
+    formStatus.className = 'form-status ' + type;
+}
+
+/* ── Search handler (unchanged) ── */
+function handleSearch(e) {
+    e.preventDefault();
+
+    const query = document.getElementById('globalSearch').value.trim().toLowerCase();
+
+    if (!query) {
+        alert("Please enter a search term.");
+        return;
+    }
+
+    const allItems = [
+        "spice haven biryani",
+        "zark's burgers sulit",
+        "choco drizzle donuts",
+        "choco donuts"
+    ];
+
+    const found = allItems.find(item => item.includes(query));
+
+    if (found) {
+        window.location.href = "reviews.html?search=" + encodeURIComponent(query);
+    } else {
+        alert("No results found. Try another keyword.");
+    }
+}
+</script>
+
+</body>
+</html>

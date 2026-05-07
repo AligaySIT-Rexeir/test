@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Reviews - Foodie Reviews Baguio</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1 class="logo">Foodie Reviews</h1>
+    
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="reviews.html" class="active">Reviews</a>
+        <a href="top-picks.html">Hidden Gems</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+    
+    <form class="search-bar" role="search" onsubmit="handleSearch(event)">
+        <i class="fas fa-search"></i>
+        <input type="search" id="globalSearch" placeholder="Search dishes or spots..." aria-label="Search">
+    </form> 
+</header>
+
+<main>
+
+<section class="interface">
+    <h2>Honest Reviews from Baguio Foodies</h2>
+    <p>Real opinions • Real flavors • Updated weekly</p>
+</section>
+
+<section style="padding: 50px 30px; background: #f9f9f9;">
+
+    <section style="max-width: 1280px; margin: 0 auto;">
+
+        <section class="controls">
+            <p><strong id="resultCount">Showing 8 reviews</strong></p>
+            
+            <select id="sortSelect" style="padding: 10px 16px; border-radius: 30px; border: 1px solid #ddd;">
+                <option value="newest">Newest First</option>
+                <option value="rating">Highest Rated</option>
+                <option value="price-low">Price: Low to High</option>
+            </select>
+        </section>
+
+        <nav class="filters cat-nav" aria-label="Filter by category">
+            <span class="filter-tag cat-card active" data-filter="all">
+                <span class="cat-icon">🍽️</span>
+                <strong class="cat-label">All</strong>
+                <small class="cat-sub">Every review</small>
+            </span>
+            <span class="filter-tag cat-card" data-filter="hearty">
+                <span class="cat-icon">🍲</span>
+                <strong class="cat-label">Ilocano / Hearty</strong>
+                <small class="cat-sub">Bold &amp; filling</small>
+            </span>
+            <span class="filter-tag cat-card" data-filter="sweet">
+                <span class="cat-icon">🍮</span>
+                <strong class="cat-label">Dessert</strong>
+                <small class="cat-sub">Sweet endings</small>
+            </span>
+            <span class="filter-tag cat-card" data-filter="spicy">
+                <span class="cat-icon">🌶️</span>
+                <strong class="cat-label">Spicy</strong>
+                <small class="cat-sub">Turn up the heat</small>
+            </span>
+            <span class="filter-tag cat-card" data-filter="street">
+                <span class="cat-icon">🛺</span>
+                <strong class="cat-label">Street Food</strong>
+                <small class="cat-sub">Quick &amp; local</small>
+            </span>
+        </nav>
+
+        <section class="review-grid" id="reviewGrid"></section>
+        <section class="no-results" id="noResults">
+            <h3>No reviews found 😕</h3>
+            <p>Try changing your search or filter</p>
+        </section>
+        <section style="text-align: center; margin-top: 60px;">
+            <button id="loadMoreBtn" class="pindutin secondary">Load More Reviews</button>
+        </section>
+
+    </section>
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 Foodie Reviews • Made with ❤️ for food lovers in Baguio City &amp; Cordillera</p>
+</footer>
+
+<!-- ───── REVIEW MODAL (added) ───── -->
+<dialog id="reviewModal" class="review-modal">
+    <article class="modal-inner">
+        <header class="modal-header">
+            <h3 id="modalFoodTitle">Leave a Review</h3>
+            <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+        </header>
+
+        <section class="user-reviews-list" id="userReviewsList"></section>
+
+        <form class="user-review-form" id="userReviewForm" novalidate>
+            <fieldset class="star-fieldset">
+                <legend>Your Rating</legend>
+                <span class="star-input" id="starInput">
+                    <button type="button" class="star-btn" data-val="1">★</button>
+                    <button type="button" class="star-btn" data-val="2">★</button>
+                    <button type="button" class="star-btn" data-val="3">★</button>
+                    <button type="button" class="star-btn" data-val="4">★</button>
+                    <button type="button" class="star-btn" data-val="5">★</button>
+                </span>
+                <input type="hidden" id="userRating" value="0">
+            </fieldset>
+
+            <label class="review-label">
+                <span>Your Name</span>
+                <input type="text" id="reviewerName" placeholder="e.g. Juan dela Cruz" required>
+            </label>
+
+            <label class="review-label">
+                <span>Comment</span>
+                <textarea id="reviewComment" rows="3" placeholder="Share your experience..." required></textarea>
+            </label>
+
+            <button type="submit" class="pindutin review-submit">Submit Review</button>
+            <p class="review-msg" id="reviewMsg"></p>
+        </form>
+    </article>
+</dialog>
+
+<script>
+const reviews = [
+    {
+        id: 1,
+        title: "SLOT",
+        location: "SLOT",
+        price: 0,
+        rating: 4.9,
+        category: "hearty",
+        image: "SLOT",
+        text: "SLOT",
+        date: "2 days ago",
+        mapQuery: "SLOT"
+    },
+    {
+        id: 2,
+        title: "SLOT",
+        location: "SLOT",
+        price: 0,
+        rating: 4.8,
+        category: "sweet",
+        image: "SLOT",
+        text: "SLOT",
+        date: "5 days ago",
+        mapQuery: "SLOT"
+    },
+    {
+        id: 3,
+        title: "Spice Haven Biryani",
+        location: "Mabini Street",
+        price: 250,
+        rating: 4.7,
+        category: "spicy",
+        image: "images/Biryani.jpg",
+        text: "Authentic spices and generous portions.",
+        date: "1 week ago",
+        mapQuery: "Spice Haven Biryani Mabini Street Baguio"
+    },
+    {
+        id: 4,
+        title: "Zark's Burgers Sulit",
+        location: "SM City Baguio",
+        price: 195,
+        rating: 4.9,
+        category: "hearty",
+        image: "images/Zark_s Burger.jpg",
+        text: "Juicy and always sulit!",
+        date: "3 days ago",
+        mapQuery: "Zark's Burgers SM City Baguio"
+    },
+    {
+        id: 5,
+        title: "Choco Donuts",
+        location: "Magsasay",
+        price: 75,
+        rating: 4.6,
+        category: "sweet",
+        image: "images/Donut.jpg",
+        text: "Soft and perfectly chocolatey.",
+        date: "2 weeks ago",
+        mapQuery: "Choco Donuts Magsaysay Baguio"
+    }
+];
+
+let currentFilter = 'all';
+let displayedCount = 6;
+let activeReviewId = null;
+
+const reviewGrid = document.getElementById('reviewGrid');
+const searchInput = document.getElementById('globalSearch');
+const sortSelect = document.getElementById('sortSelect');
+const resultCount = document.getElementById('resultCount');
+const noResults = document.getElementById('noResults');
+const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+/* ── User Reviews Storage ── */
+function getStoredReviews(id) {
+    try { return JSON.parse(localStorage.getItem('ur_' + id)) || []; }
+    catch { return []; }
+}
+function saveReview(id, entry) {
+    const list = getStoredReviews(id);
+    list.unshift(entry);
+    localStorage.setItem('ur_' + id, JSON.stringify(list));
+}
+
+/* ── Render Cards ── */
+function renderReviews(filteredReviews) {
+    reviewGrid.innerHTML = '';
+    
+    const toShow = filteredReviews.slice(0, displayedCount);
+    
+    toShow.forEach(review => {
+        const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(review.mapQuery || review.location + ' Baguio');
+        const userRevs = getStoredReviews(review.id);
+        const extraRatingLine = userRevs.length
+            ? `<small style="color:#888;">💬 ${userRevs.length} user review${userRevs.length > 1 ? 's' : ''}</small>`
+            : '';
+
+        const cardHTML = `
+            <article class="card">
+                <figure class="image-container">
+                    <img src="${review.image}" alt="${review.title}">
+                    <figcaption class="flavor-badges">
+                        <span class="badge ${review.category}">
+                            ${review.category === 'sweet' ? 'Sweet' : review.category === 'spicy' ? 'Spicy' : 'Hearty'}
+                        </span>
+                    </figcaption>
+                </figure>
+                <section class="card-content">
+                    <h3>${review.title}</h3>
+                    <p class="rating">★★★★★ <span>${review.rating}</span></p>
+                    <p style="color:#ff5722; font-weight:bold;">₱${review.price} • ${review.location}</p>
+                    <p>${review.text}</p>
+                    <small style="color:#666;">Reviewed ${review.date}</small>
+                    ${extraRatingLine}
+                    <footer class="card-actions">
+                        <a href="${mapUrl}" target="_blank" rel="noopener" class="card-action-btn map-btn" aria-label="View ${review.title} on map">
+                            📍 View on Map
+                        </a>
+                        <button type="button" class="card-action-btn rate-btn" data-id="${review.id}" aria-label="Rate ${review.title}">
+                            ✍️ Rate &amp; Comment
+                        </button>
+                    </footer>
+                </section>
+            </article>
+        `;
+        reviewGrid.innerHTML += cardHTML;
+    });
+
+    document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => openModal(Number(btn.dataset.id)));
+    });
+
+    resultCount.textContent = `Showing ${toShow.length} of ${filteredReviews.length} reviews`;
+    noResults.style.display = filteredReviews.length === 0 ? 'block' : 'none';
+    loadMoreBtn.style.display = displayedCount < filteredReviews.length ? 'inline-block' : 'none';
+}
+
+function filterReviews() {
+    let filtered = reviews;
+
+    const searchTerm = searchInput.value.toLowerCase();
+
+    if (searchTerm) {
+        filtered = filtered.filter(r => 
+            r.title.toLowerCase().includes(searchTerm) || 
+            r.text.toLowerCase().includes(searchTerm)
+        );
+    }
+
+    if (currentFilter !== 'all') {
+        filtered = filtered.filter(r => r.category === currentFilter);
+    }
+
+    if (sortSelect.value === 'rating') {
+        filtered.sort((a, b) => b.rating - a.rating);
+    } else if (sortSelect.value === 'price-low') {
+        filtered.sort((a, b) => a.price - b.price);
+    }
+
+    displayedCount = 6;
+    renderReviews(filtered);
+}
+
+document.querySelectorAll('.filter-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+        tag.classList.add('active');
+        currentFilter = tag.dataset.filter;
+        filterReviews();
+    });
+});
+
+searchInput.addEventListener('input', filterReviews);
+sortSelect.addEventListener('change', filterReviews);
+
+loadMoreBtn.addEventListener('click', () => {
+    displayedCount += 4;
+    filterReviews();
+});
+
+function handleSearch(e) {
+    e.preventDefault();
+
+    const query = searchInput.value.trim().toLowerCase();
+
+    if (!query) {
+        alert("Please enter a search term.");
+        return;
+    }
+
+    const match = reviews.some(r =>
+        r.title.toLowerCase().includes(query) ||
+        r.text.toLowerCase().includes(query)
+    );
+
+    if (match) {
+        filterReviews();
+        document.getElementById('reviewGrid').scrollIntoView({ behavior: "smooth" });
+    } else {
+        noResults.style.display = 'block';
+        reviewGrid.innerHTML = '';
+        resultCount.textContent = "0 results found";
+    }
+}
+
+renderReviews(reviews);
+
+/* ── Modal Logic (added) ── */
+const modal = document.getElementById('reviewModal');
+const modalTitle = document.getElementById('modalFoodTitle');
+const userReviewsList = document.getElementById('userReviewsList');
+const userReviewForm = document.getElementById('userReviewForm');
+const reviewMsg = document.getElementById('reviewMsg');
+const userRatingInput = document.getElementById('userRating');
+const starBtns = document.querySelectorAll('.star-btn');
+
+function openModal(id) {
+    activeReviewId = id;
+    const item = reviews.find(r => r.id === id);
+    modalTitle.textContent = item ? item.title : 'Leave a Review';
+    userRatingInput.value = '0';
+    starBtns.forEach(b => b.classList.remove('active'));
+    userReviewForm.reset();
+    reviewMsg.textContent = '';
+    renderUserReviews(id);
+    modal.showModal();
+}
+
+document.getElementById('modalClose').addEventListener('click', () => modal.close());
+modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+
+starBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.val);
+        userRatingInput.value = val;
+        starBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.val) <= val));
+    });
+});
+
+function renderUserReviews(id) {
+    const list = getStoredReviews(id);
+    if (!list.length) {
+        userReviewsList.innerHTML = '<p class="no-user-reviews">No community reviews yet. Be the first!</p>';
+        return;
+    }
+    userReviewsList.innerHTML = list.map(r => `
+        <article class="user-review-item">
+            <header class="user-review-header">
+                <strong>${r.name}</strong>
+                <span class="user-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                <time>${r.date}</time>
+            </header>
+            <p>${r.comment}</p>
+        </article>
+    `).join('');
+}
+
+userReviewForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const rating = Number(userRatingInput.value);
+    const name = document.getElementById('reviewerName').value.trim();
+    const comment = document.getElementById('reviewComment').value.trim();
+
+    if (!rating) { reviewMsg.textContent = '⚠️ Please select a star rating.'; reviewMsg.style.color = '#e63939'; return; }
+    if (!name)   { reviewMsg.textContent = '⚠️ Please enter your name.'; reviewMsg.style.color = '#e63939'; return; }
+    if (!comment){ reviewMsg.textContent = '⚠️ Please write a comment.'; reviewMsg.style.color = '#e63939'; return; }
+
+    const entry = {
+        name,
+        rating,
+        comment,
+        date: new Date().toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
+    };
+
+    saveReview(activeReviewId, entry);
+    renderUserReviews(activeReviewId);
+    userReviewForm.reset();
+    userRatingInput.value = '0';
+    starBtns.forEach(b => b.classList.remove('active'));
+    reviewMsg.textContent = '✅ Review submitted! Thank you.';
+    reviewMsg.style.color = '#2a9d8f';
+
+    renderReviews(reviews.filter(r => {
+        if (currentFilter !== 'all' && r.category !== currentFilter) return false;
+        const term = searchInput.value.toLowerCase();
+        return !term || r.title.toLowerCase().includes(term) || r.text.toLowerCase().includes(term);
+    }));
+});
+</script>
+
+</body>
+</html>

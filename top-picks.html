@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hidden Gems - Foodie Reviews Baguio</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1 class="logo">Foodie Reviews</h1>
+    
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="reviews.html">Reviews</a>
+        <a href="top-picks.html" class="active">Hidden Gems</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+    
+   <form class="search-bar" role="search" onsubmit="handleSearch(event)">
+        <i class="fas fa-search"></i>
+        <input type="search" id="globalSearch" placeholder="Search dishes or spots..." aria-label="Search">
+    </form>
+</header>
+
+<main>
+
+<section class="gems-1">
+    <h2>Hidden Gems</h2>
+    <p class="subtitle">Local secrets. Not on tourist maps. Worth every bite.</p>
+</section>
+<section style="background: #f9f9f9; padding: 20px 30px 60px;">
+    <section style="max-width: 1280px; margin: 0 auto;">
+        <section style="text-align: center; margin-bottom: 40px;">
+            <nav class="filters cat-nav" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;" aria-label="Filter by category">
+                <span class="filter-tag cat-card active" data-filter="all">
+                    <span class="cat-icon">💎</span>
+                    <strong class="cat-label">All Gems</strong>
+                    <small class="cat-sub">Show everything</small>
+                </span>
+                <span class="filter-tag cat-card" data-filter="ilocano">
+                    <span class="cat-icon">🍲</span>
+                    <strong class="cat-label">Ilocano</strong>
+                    <small class="cat-sub">Northern flavors</small>
+                </span>
+                <span class="filter-tag cat-card" data-filter="street">
+                    <span class="cat-icon">🛺</span>
+                    <strong class="cat-label">Street Food</strong>
+                    <small class="cat-sub">Quick &amp; local</small>
+                </span>
+                <span class="filter-tag cat-card" data-filter="mountain">
+                    <span class="cat-icon">⛰️</span>
+                    <strong class="cat-label">Mountain</strong>
+                    <small class="cat-sub">Cordillera eats</small>
+                </span>
+                <span class="filter-tag cat-card" data-filter="dessert">
+                    <span class="cat-icon">🍮</span>
+                    <strong class="cat-label">Dessert</strong>
+                    <small class="cat-sub">Sweet endings</small>
+                </span>
+            </nav>
+        </section>
+        <section class="gems-grid" id="gemsGrid"></section>
+    </section>
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 Foodie Reviews • Made with ❤️ for food lovers in Baguio City &amp; Cordillera</p>
+</footer>
+
+<!-- ───── REVIEW MODAL (added) ───── -->
+<dialog id="reviewModal" class="review-modal">
+    <article class="modal-inner">
+        <header class="modal-header">
+            <h3 id="modalFoodTitle">Leave a Review</h3>
+            <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+        </header>
+
+        <section class="user-reviews-list" id="userReviewsList"></section>
+
+        <form class="user-review-form" id="userReviewForm" novalidate>
+            <fieldset class="star-fieldset">
+                <legend>Your Rating</legend>
+                <span class="star-input" id="starInput">
+                    <button type="button" class="star-btn" data-val="1">★</button>
+                    <button type="button" class="star-btn" data-val="2">★</button>
+                    <button type="button" class="star-btn" data-val="3">★</button>
+                    <button type="button" class="star-btn" data-val="4">★</button>
+                    <button type="button" class="star-btn" data-val="5">★</button>
+                </span>
+                <input type="hidden" id="userRating" value="0">
+            </fieldset>
+
+            <label class="review-label">
+                <span>Your Name</span>
+                <input type="text" id="reviewerName" placeholder="e.g. Juan dela Cruz" required>
+            </label>
+
+            <label class="review-label">
+                <span>Comment</span>
+                <textarea id="reviewComment" rows="3" placeholder="Share your experience..." required></textarea>
+            </label>
+
+            <button type="submit" class="pindutin review-submit">Submit Review</button>
+            <p class="review-msg" id="reviewMsg"></p>
+        </form>
+    </article>
+</dialog>
+
+<script>
+const gems = [
+    {
+        id: "gem1",
+        title: "Nothing Yet",
+        category: "ilocano",
+        location: "Nothing Yet",
+        rating: 4.9,
+        price: "₱120-250",
+        image: "Nothing Yet",
+        desc: "Nothing Yet",
+        secret: "Nothing Yet",
+        mapQuery: "Baguio City"
+    },
+    {
+        id: "gem2",
+        title: "Nothing Yet",
+        category: "ilocano",
+        location: "Nothing Yet",
+        rating: 4.9,
+        price: "₱120-250",
+        image: "Nothing Yet",
+        desc: "Nothing Yet",
+        secret: "Nothing Yet",
+        mapQuery: "Baguio City"
+    },
+    {
+        id: "gem3",
+        title: "Nothing Yet",
+        category: "ilocano",
+        location: "Nothing Yet",
+        rating: 4.9,
+        price: "₱120-250",
+        image: "Nothing Yet",
+        desc: "Nothing Yet",
+        secret: "Nothing Yet",
+        mapQuery: "Baguio City"
+    }
+];
+
+const gemsGrid = document.getElementById('gemsGrid');
+const searchInput = document.getElementById('globalSearch');
+let activeGemId = null;
+
+function renderGems(filteredGems) {
+    gemsGrid.innerHTML = '';
+
+    filteredGems.forEach(gem => {
+        const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(gem.mapQuery || gem.location + ' Baguio');
+        const userRevs = getStoredReviews(gem.id);
+        const extraLine = userRevs.length
+            ? `<small style="color:#888;">💬 ${userRevs.length} user review${userRevs.length > 1 ? 's' : ''}</small>`
+            : '';
+
+        const card = `
+            <article class="gem-card card">
+                <figure class="image-container">
+                    <img src="${gem.image}" alt="${gem.title}">
+                </figure>
+
+                <section class="gem-content">
+                    <span class="gem-badge">Hidden Gem</span>
+                    <h3>${gem.title}</h3>
+
+                    <p class="rating">★★★★★ <span>${gem.rating}</span></p>
+
+                    <p class="gem-meta">
+                        📍 ${gem.location} • ${gem.price}
+                    </p>
+
+                    <p>${gem.desc}</p>
+                    <p class="secret">🔒 Secret: ${gem.secret}</p>
+                    ${extraLine}
+                    <footer class="card-actions">
+                        <a href="${mapUrl}" target="_blank" rel="noopener" class="card-action-btn map-btn" aria-label="View ${gem.title} on map">
+                            📍 View on Map
+                        </a>
+                        <button type="button" class="card-action-btn rate-btn" data-id="${gem.id}" aria-label="Rate ${gem.title}">
+                            ✍️ Rate &amp; Comment
+                        </button>
+                    </footer>
+                </section>
+            </article>
+        `;
+        gemsGrid.innerHTML += card;
+    });
+
+    document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.dataset.id));
+    });
+}
+
+function filterGems() {
+    const term = searchInput.value.toLowerCase();
+    const activeFilterElement = document.querySelector('.filter-tag.active');
+    const activeFilter = activeFilterElement ? activeFilterElement.dataset.filter : 'all';
+
+    let filtered = gems;
+
+    if (term) {
+        filtered = filtered.filter(g =>
+            g.title.toLowerCase().includes(term) ||
+            g.desc.toLowerCase().includes(term)
+        );
+    }
+
+    if (activeFilter !== 'all') {
+        filtered = filtered.filter(g => g.category === activeFilter);
+    }
+
+    renderGems(filtered);
+}
+
+document.querySelectorAll('.filter-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+        tag.classList.add('active');
+        filterGems();
+    });
+});
+
+searchInput.addEventListener('input', filterGems);
+renderGems(gems);
+
+function handleSearch(e) {
+    e.preventDefault();
+
+    const query = searchInput.value.trim().toLowerCase();
+
+    if (!query) {
+        alert("Please enter a search term.");
+        return;
+    }
+
+    const match = gems.some(g =>
+        g.title.toLowerCase().includes(query) ||
+        g.desc.toLowerCase().includes(query)
+    );
+
+    if (match) {
+        filterGems();
+        document.getElementById('gemsGrid').scrollIntoView({ behavior: "smooth" });
+    } else {
+        gemsGrid.innerHTML = '';
+        gemsGrid.innerHTML = `<p style="text-align:center; padding:20px;">No results found 😕</p>`;
+    }
+}
+
+/* ── User Reviews Storage ── */
+function getStoredReviews(id) {
+    try { return JSON.parse(localStorage.getItem('ur_' + id)) || []; }
+    catch { return []; }
+}
+function saveReview(id, entry) {
+    const list = getStoredReviews(id);
+    list.unshift(entry);
+    localStorage.setItem('ur_' + id, JSON.stringify(list));
+}
+
+/* ── Modal Logic (added) ── */
+const modal = document.getElementById('reviewModal');
+const modalTitle = document.getElementById('modalFoodTitle');
+const userReviewsList = document.getElementById('userReviewsList');
+const userReviewForm = document.getElementById('userReviewForm');
+const reviewMsg = document.getElementById('reviewMsg');
+const userRatingInput = document.getElementById('userRating');
+const starBtns = document.querySelectorAll('.star-btn');
+
+function openModal(id) {
+    activeGemId = id;
+    const item = gems.find(g => g.id === id);
+    modalTitle.textContent = item ? item.title : 'Leave a Review';
+    userRatingInput.value = '0';
+    starBtns.forEach(b => b.classList.remove('active'));
+    userReviewForm.reset();
+    reviewMsg.textContent = '';
+    renderUserReviews(id);
+    modal.showModal();
+}
+
+document.getElementById('modalClose').addEventListener('click', () => modal.close());
+modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+
+starBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const val = Number(btn.dataset.val);
+        userRatingInput.value = val;
+        starBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.val) <= val));
+    });
+});
+
+function renderUserReviews(id) {
+    const list = getStoredReviews(id);
+    if (!list.length) {
+        userReviewsList.innerHTML = '<p class="no-user-reviews">No community reviews yet. Be the first!</p>';
+        return;
+    }
+    userReviewsList.innerHTML = list.map(r => `
+        <article class="user-review-item">
+            <header class="user-review-header">
+                <strong>${r.name}</strong>
+                <span class="user-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                <time>${r.date}</time>
+            </header>
+            <p>${r.comment}</p>
+        </article>
+    `).join('');
+}
+
+userReviewForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const rating = Number(userRatingInput.value);
+    const name = document.getElementById('reviewerName').value.trim();
+    const comment = document.getElementById('reviewComment').value.trim();
+
+    if (!rating) { reviewMsg.textContent = '⚠️ Please select a star rating.'; reviewMsg.style.color = '#e63939'; return; }
+    if (!name)   { reviewMsg.textContent = '⚠️ Please enter your name.'; reviewMsg.style.color = '#e63939'; return; }
+    if (!comment){ reviewMsg.textContent = '⚠️ Please write a comment.'; reviewMsg.style.color = '#e63939'; return; }
+
+    const entry = {
+        name,
+        rating,
+        comment,
+        date: new Date().toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })
+    };
+
+    saveReview(activeGemId, entry);
+    renderUserReviews(activeGemId);
+    userReviewForm.reset();
+    userRatingInput.value = '0';
+    starBtns.forEach(b => b.classList.remove('active'));
+    reviewMsg.textContent = '✅ Review submitted! Thank you.';
+    reviewMsg.style.color = '#2a9d8f';
+    filterGems();
+});
+</script>
+</body>
+</html>
